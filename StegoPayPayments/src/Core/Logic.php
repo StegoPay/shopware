@@ -12,7 +12,8 @@ namespace StegoPay\Shopware\Core;
 
 final class Logic
 {
-    const VERSION = '0.1.0';
+    const VERSION = '0.2.0';
+    const POWERED_BY_URL = 'https://stegopay.com';
     const AGENT = 'stegopay-shopware';
     const LOCAL_HTTP_ENV = 'STEGOPAY_SW_ALLOW_LOCAL_HTTP';
     /** Shopware ids: 32 lowercase hex characters. The "order" here is the order transaction being paid. */
@@ -40,8 +41,22 @@ final class Logic
             'key' => trim((string) ($test ? ($o['test_api_key'] ?? '') : ($o['live_api_key'] ?? ''))),
             'secret' => trim((string) ($test ? ($o['test_webhook_secret'] ?? '') : ($o['live_webhook_secret'] ?? ''))),
             'accept_late' => $yes($o['accept_late'] ?? null, 'yes'),
+            'powered_by' => $yes($o['powered_by'] ?? null, 'yes'),
             'api' => self::apiBase(trim((string) ($o['api_base'] ?? ''))),
         ];
+    }
+
+    /**
+     * The small, muted "Powered by StegoPay" line shown under the payment option at checkout, or '' when the merchant
+     * switched it off. Fixed HTML: nothing in it comes from the shop or the buyer.
+     */
+    public static function poweredBy(array $s): string
+    {
+        if (empty($s['powered_by'])) {
+            return '';
+        }
+        return '<p class="crypto-powered-by" style="margin:4px 0 0;font-size:12px;line-height:1.4;opacity:.7">Powered by '
+            . '<a href="' . self::POWERED_BY_URL . '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">StegoPay</a></p>';
     }
 
     private static function apiBase(string $base): string

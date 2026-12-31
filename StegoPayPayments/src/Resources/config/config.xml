@@ -41,4 +41,15 @@
             <defaultValue>true</defaultValue>
         </input-field>
     </card>
+    <card>
+        <title>Checkout</title>
+        <title lang="de-DE">Kasse</title>
+        <input-field type="bool">
+            <name>poweredBy</name>
+            <label>Show "Powered by StegoPay" under the payment method</label>
+            <label lang="de-DE">"Powered by StegoPay" unter der Zahlungsart zeigen</label>
+            <helpText>A small, muted line linking to stegopay.com, under "Cryptocurrency" at checkout.</helpText>
+            <defaultValue>true</defaultValue>
+        </input-field>
+    </card>
 </config>

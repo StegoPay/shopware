@@ -17,8 +17,9 @@ For Shopware 6.7 (PHP 8.2–8.5). Run end to end in a real Shopware 6.7.17.1 sho
    (**Sales Channels > <channel> > Payment methods**).
 5. Turn **Test mode** on, place a test order, check its payment status turns *Paid*, then turn Test mode off.
 
-Buyers see the payment method as **Cryptocurrency** (rename it under *Settings > Payment methods*). Nothing they see
-at your shop names StegoPay. Coming back from the checkout, the buyer passes through
+Buyers see the payment method as **Cryptocurrency** (rename it under *Settings > Payment methods*), with a small,
+muted "Powered by StegoPay" line under it that links to stegopay.com. The line is on by default; switch off
+*Show "Powered by StegoPay"* in the plugin's settings to hide it (it comes with the Storefront). Coming back from the checkout, the buyer passes through
 `/api/crypto-checkout/return/<transaction id>` (with `crypto_checkout=cancelled` on the "go back" link), which forwards
 to Shopware's own return link: that link carries a token too long to send to the API.
 
@@ -72,9 +73,9 @@ Keeping data: everything stays. Removing data: the plugin's tables and the custo
 ## Tests
 `php tests/run.php`: the shared logic against a fake store and API, and the Shopware adapter against stand-ins for
 DBAL (in-memory SQLite holding the columns of Shopware's tables it reads, and the plugin's own tables), the state
-machine, repositories, system config and logger (47 tests).
+machine, repositories, system config and logger (48 tests).
 
-With `SHOPWARE_AUTOLOAD=<vendor/autoload.php with shopware/core 6.7>` it also runs 12 checks against Shopware's real
+With `SHOPWARE_AUTOLOAD=<vendor/autoload.php with shopware/core 6.7>` it also runs 13 checks against Shopware's real
 classes: the payment handler as Shopware's PaymentProcessor calls it (redirect, short return link, error codes,
 cancel), the return and webhook controllers with real Symfony requests, `routes.php` and `services.php` through Symfony's own loaders, the plugin's
 bundle paths, and `config.xml` against Shopware's schema.
@@ -97,7 +98,8 @@ the transaction and showed Shopware's change-payment page; paying again from the
 reused the same payment. After marking it paid with the test API, the paid webhook moved the transaction to Paid once
 (one state change, payment id and notes on the order), repeats answered "already recorded", and the return link showed
 the thank-you page. This run found that Shopware's real return link (553 characters) is longer than the API accepts
-(500); 0.1.1 sends the short link instead.
+(500); 0.1.1 sends the short link instead. Then 0.2.0 (the "Powered by" line) in the same shop: the line showed under
+Cryptocurrency on the confirm page with the setting never saved and on, and was gone when switched off.
 
 ## License
 MIT. See [LICENSE](LICENSE).

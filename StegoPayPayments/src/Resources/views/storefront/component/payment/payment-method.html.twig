@@ -1,0 +1,9 @@
+{% sw_extends '@Storefront/storefront/component/payment/payment-method.html.twig' %}
+
+{# Under "Cryptocurrency": a small "Powered by StegoPay" line, unless switched off in the plugin's settings (on while never saved). #}
+{% block component_payment_method_name %}
+    {{ parent() }}
+    {% if payment.id is same as('b7c4e2a19d3f4c8e8f1a6d2c5e9b0a37') and config('StegoPayPayments.config.poweredBy') is not same as(false) %}
+        <span class="crypto-powered-by d-block" style="margin:2px 0 0;font-size:12px;line-height:1.4;opacity:.7">Powered by <a href="https://stegopay.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">StegoPay</a></span>
+    {% endif %}
+{% endblock %}

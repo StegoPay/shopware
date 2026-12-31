@@ -36,6 +36,8 @@ spl_autoload_register(function ($class) use ($swSrc) {
     }
 });
 
+function ok_($c, string $m = '') { if (!$c) { throw new Exception('assert failed: ' . $m); } }
+
 final class SwTestLogger extends AbstractLogger
 {
     public $lines = [];
@@ -229,6 +231,17 @@ t('real classes: the plugin bundle finds its config and migrations; composer.jso
     }
     $composer = json_decode(file_get_contents(__DIR__ . '/../StegoPayPayments/composer.json'), true);
     eq([$composer['type'], $composer['extra']['shopware-plugin-class']], ['shopware-platform-plugin', StegoPayPayments::class]);
+});
+t('powered-by: a setting, on by default; the storefront template shows the line under this method only, unless it is off', function () {
+    $x = simplexml_load_file(__DIR__ . '/../StegoPayPayments/src/Resources/config/config.xml');
+    $f = $x->xpath('//input-field[name="poweredBy"]');
+    eq([count($f), (string) $f[0]['type'], (string) $f[0]->defaultValue], [1, 'bool', 'true']);
+    $tpl = file_get_contents(__DIR__ . '/../StegoPayPayments/src/Resources/views/storefront/component/payment/payment-method.html.twig');
+    eq(strpos($tpl, "{% sw_extends '@Storefront/storefront/component/payment/payment-method.html.twig' %}"), 0);
+    ok_(strpos($tpl, "payment.id is same as('" . StegoPayPayments::PAYMENT_METHOD_ID . "')") !== false, 'only this method');
+    ok_(strpos($tpl, "config('StegoPayPayments.config.poweredBy') is not same as(false)") !== false, 'on unless saved off');
+    ok_(strpos($tpl, 'Powered by <a href="https://stegopay.com" target="_blank" rel="noopener"') !== false, 'the line');
+    ok_(strpos($tpl, '{{ parent() }}') !== false, 'keeps the name');
 });
 t('real schema: config.xml validates against Shopware\'s config.xsd', function () {
     $core = dirname((new ReflectionClass(Context::class))->getFileName(), 2);

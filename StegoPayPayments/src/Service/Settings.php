@@ -23,6 +23,7 @@ final class Settings
             'test_api_key' => (string) ($get('testApiKey') ?? ''),
             'test_webhook_secret' => (string) ($get('testWebhookSecret') ?? ''),
             'accept_late' => $get('acceptLate') ?? true,
+            'powered_by' => $get('poweredBy') ?? true,   // shown by the storefront template
             // not in the settings page: local tests only (see Logic::settings)
             'api_base' => (string) ($get('apiBase') ?? ''),
         ];

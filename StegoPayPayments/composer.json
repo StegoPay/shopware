@@ -1,7 +1,7 @@
 {
     "name": "stegopay/shopware-crypto-payments",
     "description": "Crypto payments for Shopware 6 through StegoPay. Non-custodial: the money goes to wallets whose keys are on your own server.",
-    "version": "0.1.1",
+    "version": "0.2.0",
     "type": "shopware-platform-plugin",
     "license": "MIT",
     "authors": [{"name": "StegoPay", "homepage": "https://stegopay.com"}],
