@@ -9,6 +9,7 @@ use Shopware\Core\Checkout\Payment\PaymentException;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\Struct\Struct;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
+use StegoPay\Shopware\Controller\ReturnController;
 use StegoPay\Shopware\Core\ApiError;
 use StegoPay\Shopware\Core\Client;
 use StegoPay\Shopware\Core\Logic;
@@ -55,15 +56,34 @@ class CryptoPaymentHandler extends AbstractPaymentHandler
         $id = $transaction->getOrderTransactionId();
         $return = (string) $transaction->getReturnUrl();
         $s = Logic::settings(Settings::options($this->config));
+        $store = $this->stores->create($context);
         try {
+            $back = self::shortReturn($return, $id);
+            if ($back !== $return) {
+                $store->saveReturn($id, $return);
+            }
             $url = Logic::startPayment($id, [
-                'success' => $return,
-                'cancel' => $return . (strpos($return, '?') === false ? '?' : '&') . self::CANCEL_PARAM . '=cancelled',
-            ], $s, ($this->clients)($s['api'], $s['key']), $this->stores->create($context), time());
+                'success' => $back,
+                'cancel' => $back . (strpos($back, '?') === false ? '?' : '&') . self::CANCEL_PARAM . '=cancelled',
+            ], $s, ($this->clients)($s['api'], $s['key']), $store, time());
         } catch (\RuntimeException $e) {
             throw PaymentException::asyncProcessInterrupted($id, $e->getMessage());
         }
         return new RedirectResponse($url);
+    }
+
+    /**
+     * Shopware's return link carries a signed token, longer than the 500 characters the API takes. The API gets a
+     * short link on the same shop instead (ReturnController), which forwards to the saved one. A return link of
+     * another shape is used as it is.
+     */
+    public static function shortReturn(string $return, string $transactionId): string
+    {
+        $base = strstr($return, '/payment/finalize-transaction', true);
+        if ($base === false || !preg_match('#^https?://[^/?\#]+(/[^?\#]*)?$#', $base)) {
+            return $return;
+        }
+        return $base . ReturnController::PATH . $transactionId;
     }
 
     public function finalize(Request $request, PaymentTransactionStruct $transaction, Context $context): void

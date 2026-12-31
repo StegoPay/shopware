@@ -59,7 +59,7 @@ class StegoPayPayments extends Plugin
         }
         $this->container->get('custom_field_set.repository')->delete([['id' => self::FIELD_SET_ID]], $uninstallContext->getContext());
         $connection = $this->container->get(Connection::class);
-        foreach (['stegopay_payment', 'stegopay_claim', 'stegopay_rate'] as $table) {
+        foreach (['stegopay_payment', 'stegopay_claim', 'stegopay_rate', 'stegopay_return'] as $table) {
             $connection->executeStatement('DROP TABLE IF EXISTS `' . $table . '`');
         }
     }

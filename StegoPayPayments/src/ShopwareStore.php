@@ -83,6 +83,12 @@ final class ShopwareStore implements Store
                 `payment_id` VARCHAR(64) NOT NULL PRIMARY KEY,
                 `created_at` INT NOT NULL
             )' . $tail,
+            // Shopware's return link for each transaction (too long to send: the API gets a short link that forwards here)
+            'CREATE TABLE IF NOT EXISTS `stegopay_return` (
+                `transaction_id` CHAR(32) NOT NULL PRIMARY KEY,
+                `url` TEXT NOT NULL,
+                `created_at` INT NOT NULL
+            )' . $tail,
             'CREATE TABLE IF NOT EXISTS `stegopay_rate` (
                 `currency` CHAR(3) NOT NULL PRIMARY KEY,
                 `rate` VARCHAR(32) NOT NULL,
@@ -190,6 +196,19 @@ final class ShopwareStore implements Store
             'INSERT INTO `stegopay_payment` (`payment_id`, `transaction_id`, `amount_usd`, `amount`, `currency`, `created_at`) VALUES (:p, :t, :u, :a, :c, :n)',
             ['p' => $paymentId, 't' => $orderId, 'u' => $amountUsd, 'a' => $amount, 'c' => $currency, 'n' => $now]
         );
+    }
+
+    /** Shopware's return link for a transaction, the newest one (each pay() makes a new token). */
+    public function saveReturn(string $transactionId, string $url): void
+    {
+        $this->db->executeStatement('REPLACE INTO `stegopay_return` (`transaction_id`, `url`, `created_at`) VALUES (:t, :u, :n)',
+                                    ['t' => $transactionId, 'u' => $url, 'n' => (int) call_user_func($this->clock)]);
+    }
+
+    public function returnUrl(string $transactionId): ?string
+    {
+        $u = $this->db->fetchOne('SELECT `url` FROM `stegopay_return` WHERE `transaction_id` = :t', ['t' => $transactionId]);
+        return is_string($u) && $u !== '' ? $u : null;
     }
 
     public function claim(string $paymentId): bool

@@ -245,6 +245,14 @@ t('sw usdRate(): failed or odd answers give no rate and an error log; bad codes 
     $n = $w->net->calls;
     eq([$w->st->usdRate('gbp'), $w->st->usdRate('GB'), $w->net->calls], [null, null, $n]);
 });
+t('sw saveReturn()/returnUrl(): one return link per transaction, the newest kept', function () {
+    $w = swWorld();
+    eq($w->st->returnUrl(TX), null);
+    $w->st->saveReturn(TX, 'https://shop.example/payment/finalize-transaction?_sw_payment_token=first');
+    $w->st->saveReturn(TX, 'https://shop.example/payment/finalize-transaction?_sw_payment_token=second');
+    eq([$w->st->returnUrl(TX), $w->st->returnUrl(str_repeat('0', 32))], ['https://shop.example/payment/finalize-transaction?_sw_payment_token=second', null]);
+    eq((int) $w->db->fetchOne('SELECT COUNT(*) FROM stegopay_return'), 1);
+});
 t('sw savePayment()/lastPayment(): the newest payment of that transaction', function () {
     $w = swWorld();
     eq($w->st->lastPayment(TX), null);

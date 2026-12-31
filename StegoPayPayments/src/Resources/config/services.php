@@ -3,6 +3,7 @@
 use Doctrine\DBAL\Connection;
 use Shopware\Core\System\StateMachine\StateMachineRegistry;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
+use StegoPay\Shopware\Controller\ReturnController;
 use StegoPay\Shopware\Controller\WebhookController;
 use StegoPay\Shopware\Payment\CryptoPaymentHandler;
 use StegoPay\Shopware\Service\StoreFactory;
@@ -31,5 +32,10 @@ return static function (ContainerConfigurator $configurator): void {
     $services->set(WebhookController::class)
         ->public()
         ->args([service(StoreFactory::class), service(SystemConfigService::class), service('logger')])
+        ->tag('controller.service_arguments');
+
+    $services->set(ReturnController::class)
+        ->public()
+        ->args([service(StoreFactory::class)])
         ->tag('controller.service_arguments');
 };
