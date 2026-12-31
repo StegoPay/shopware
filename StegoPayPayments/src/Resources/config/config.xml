@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
+    <card>
+        <title>StegoPay API</title>
+        <title lang="de-DE">StegoPay-API</title>
+        <input-field type="password">
+            <name>liveApiKey</name>
+            <label>Live API key</label>
+            <helpText>Starts with stego_live_. StegoPay dashboard &gt; API keys.</helpText>
+        </input-field>
+        <input-field type="password">
+            <name>liveWebhookSecret</name>
+            <label>Live webhook secret</label>
+            <helpText>In the StegoPay dashboard set the webhook URL to https://your-shop/api/stegopay/webhook and paste its signing secret here.</helpText>
+        </input-field>
+        <input-field type="bool">
+            <name>testMode</name>
+            <label>Test mode</label>
+            <helpText>Use the test keys below. No real coins move.</helpText>
+            <defaultValue>false</defaultValue>
+        </input-field>
+        <input-field type="password">
+            <name>testApiKey</name>
+            <label>Test API key</label>
+            <helpText>Starts with stego_test_.</helpText>
+        </input-field>
+        <input-field type="password">
+            <name>testWebhookSecret</name>
+            <label>Test webhook secret</label>
+            <helpText>The test account's webhook secret. Test and live can share the webhook URL.</helpText>
+        </input-field>
+    </card>
+    <card>
+        <title>Orders</title>
+        <title lang="de-DE">Bestellungen</title>
+        <input-field type="bool">
+            <name>acceptLate</name>
+            <label>Mark payments made after the 30-minute price window as paid</label>
+            <helpText>Off: such orders get the tag "Crypto payment: check needed" instead, since the coin's price may have moved.</helpText>
+            <defaultValue>true</defaultValue>
+        </input-field>
+    </card>
+</config>

@@ -1,0 +1,27 @@
+{
+    "name": "stegopay/shopware-crypto-payments",
+    "description": "Crypto payments for Shopware 6 through StegoPay. Non-custodial: the money goes to wallets whose keys are on your own server.",
+    "version": "0.1.0",
+    "type": "shopware-platform-plugin",
+    "license": "MIT",
+    "authors": [{"name": "StegoPay", "homepage": "https://stegopay.com"}],
+    "require": {
+        "php": ">=8.2",
+        "ext-bcmath": "*",
+        "ext-curl": "*",
+        "shopware/core": "~6.7.0"
+    },
+    "autoload": {
+        "psr-4": {"StegoPay\\Shopware\\": "src/"}
+    },
+    "extra": {
+        "shopware-plugin-class": "StegoPay\\Shopware\\StegoPayPayments",
+        "label": {"en-GB": "StegoPay crypto payments", "de-DE": "StegoPay Krypto-Zahlungen"},
+        "description": {
+            "en-GB": "Take USDT, USDC, Bitcoin and other coins. The money goes to wallets whose keys are on your own server.",
+            "de-DE": "USDT, USDC, Bitcoin und andere Coins annehmen. Das Geld geht an Wallets, deren Schlüssel auf Ihrem eigenen Server liegen."
+        },
+        "manufacturerLink": {"en-GB": "https://stegopay.com", "de-DE": "https://stegopay.com"},
+        "supportLink": {"en-GB": "https://stegopay.com", "de-DE": "https://stegopay.com"}
+    }
+}
