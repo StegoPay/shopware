@@ -1,11 +1,9 @@
-# Crypto payments for Shopware 6 (StegoPay) — beta
+# Crypto payments for Shopware 6 (StegoPay)
 
 Buyers pay in crypto on a hosted checkout. The money goes straight to your own wallets: your StegoPay signer holds the
 keys. Payments are marked paid only from signed webhooks, after the payment is read back through the API with your key.
 
-For Shopware 6.7. **Beta: not yet run inside a real Shopware shop.** Shopware 6.7.17.1 needs PHP 8.2–8.5 and the
-test machine has PHP 8.6, so its installer refused to run (see *Tests*). The plugin's code has been run against
-Shopware 6.7.17.1's own classes and against the live StegoPay test API; the first real shop install should be a test.
+For Shopware 6.7 (PHP 8.2–8.5). Run end to end in a real Shopware 6.7.17.1 shop on PHP 8.5 (see *Tests*).
 
 ## Install
 1. Copy the `StegoPayPayments` folder to `custom/plugins/` (or zip it and upload it under **Extensions > My
@@ -20,8 +18,9 @@ Shopware 6.7.17.1's own classes and against the live StegoPay test API; the firs
 5. Turn **Test mode** on, place a test order, check its payment status turns *Paid*, then turn Test mode off.
 
 Buyers see the payment method as **Cryptocurrency** (rename it under *Settings > Payment methods*). Nothing they see
-at your shop names StegoPay: the only thing the plugin adds to shop URLs is `crypto_checkout=cancelled` on the
-"go back" link.
+at your shop names StegoPay. Coming back from the checkout, the buyer passes through
+`/api/crypto-checkout/return/<transaction id>` (with `crypto_checkout=cancelled` on the "go back" link), which forwards
+to Shopware's own return link: that link carries a token too long to send to the API.
 
 **Raise the payment return time.** Shopware lets a buyer come back from an external checkout for 30 minutes by
 default (`core.cart.paymentFinalizeTransactionTime`, *Settings > Shopping cart*). Crypto payments can take longer
@@ -73,11 +72,11 @@ Keeping data: everything stays. Removing data: the plugin's tables and the custo
 ## Tests
 `php tests/run.php`: the shared logic against a fake store and API, and the Shopware adapter against stand-ins for
 DBAL (in-memory SQLite holding the columns of Shopware's tables it reads, and the plugin's own tables), the state
-machine, repositories, system config and logger (46 tests).
+machine, repositories, system config and logger (47 tests).
 
-With `SHOPWARE_AUTOLOAD=<vendor/autoload.php with shopware/core 6.7>` it also runs 10 checks against Shopware's real
-classes: the payment handler as Shopware's PaymentProcessor calls it (redirect, error codes, cancel), the webhook
-controller with real Symfony requests, `routes.php` and `services.php` through Symfony's own loaders, the plugin's
+With `SHOPWARE_AUTOLOAD=<vendor/autoload.php with shopware/core 6.7>` it also runs 12 checks against Shopware's real
+classes: the payment handler as Shopware's PaymentProcessor calls it (redirect, short return link, error codes,
+cancel), the return and webhook controllers with real Symfony requests, `routes.php` and `services.php` through Symfony's own loaders, the plugin's
 bundle paths, and `config.xml` against Shopware's schema.
 
 `tests/e2e/api_run.php` (same autoloader plus the test keys in the environment) runs the handler and webhook
@@ -89,9 +88,16 @@ return links; trying again reused it; a bad signature and a stale timestamp got 
 nothing; after marking it paid with the test API, the paid webhook moved the transaction to Paid once with the payment
 id on it, and repeats answered "already recorded".
 
-**Not run:** a real Shopware install. `composer create-project shopware/production` refused PHP 8.6.1:
-`shopware/core v6.7.17.1 requires php ~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0`. So the admin pages, the storefront
-checkout, the install/activate lifecycle and the real database writes are untested.
+**Real shop run on 2026-12-31:** `composer create-project shopware/production` (6.7.17.1) on PHP 8.5.14 with MySQL
+9.6, EUR as the shop currency, the plugin installed and activated with `bin/console`, then updated from 0.1.0 to 0.1.1
+(its migration added the new table). A guest storefront order of 46.00 EUR with *Cryptocurrency* went to the hosted
+checkout with a 48.75 USD payment (ECB rate 1.0597) carrying the transaction id, key, amount and currency. A bad
+signature and a stale timestamp got 401, GET got 405, "paid" while open changed nothing. The "go back" link cancelled
+the transaction and showed Shopware's change-payment page; paying again from there reopened the same transaction and
+reused the same payment. After marking it paid with the test API, the paid webhook moved the transaction to Paid once
+(one state change, payment id and notes on the order), repeats answered "already recorded", and the return link showed
+the thank-you page. This run found that Shopware's real return link (553 characters) is longer than the API accepts
+(500); 0.1.1 sends the short link instead.
 
 ## License
 MIT. See [LICENSE](LICENSE).
